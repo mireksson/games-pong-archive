@@ -1,4 +1,4 @@
-Miroslaw Marcinkowski, mirek.box@home.se
+Miroslaw Marcinkowski
 
 Laboration 1 i C++
 

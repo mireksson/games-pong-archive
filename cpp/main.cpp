@@ -4,21 +4,20 @@
 //	Compiler	: MS Visual C++ 6
 //
 //	Author		: Miroslaw Marcinkowski aka Mirax
-//	Email		: mirek.box@home.se
 //	Created		: 2002-02-12
 //	Modified	: 2002-02-24
 //
 //	Version		: 0.61 RC1
 
-#pragma comment( lib, "SDLmain.lib" )
 #pragma comment( lib, "SDL.lib" )
 
 #include "SDL.h"
+#undef main
 #include <iostream>
 #include <cmath>
 #include <ctime>
-
-#include "IniReg.dll.h"
+#include <cstdlib>
+#include <cstring>
 
 using namespace std;
 
@@ -74,8 +73,6 @@ const int
     AUDIO_FORMAT	= AUDIO_S16,
     AUDIO_CHANNELS	= 2,
     AUDIO_SAMPLES	= 1024,        /* A good value for games */
-    AUDIO_USERDATA	= NULL,
-
 	MAX_AUDIO_STREAMS	= 5,
 	MAX_AUDIO_SLOTS		= MAX_AUDIO_STREAMS,
 
@@ -85,8 +82,6 @@ const int
 	AUDIO_WALL		= 3,
 	AUDIO_MUSIC		= 4;
 
-const char *pcIniFile = "pong.ini";
-	
 //////////////////////////////////////////////////////////////////////////////////////
 // Structers & function prototypes
 //////////////////////////////////////////////////////////////////////////////////////
@@ -159,10 +154,18 @@ bool LoadImages()
 	g_pBoll			= SDL_LoadBMP(".\\images\\boll.bmp");
 	g_pPad			= SDL_LoadBMP(".\\images\\pad.bmp");
 	g_pBollScore	= SDL_LoadBMP(".\\images\\boll_.bmp");
+
+	if ((g_pBackground == NULL) ||
+		(g_pBoll == NULL) ||
+		(g_pPad == NULL) ||
+		(g_pBollScore == NULL))
+	{
+		fprintf(stderr, "Unable to load game images: %s\n", SDL_GetError());
+		return false;
+	}
+
 	SDL_SetColorKey(g_pBollScore, (SDL_SRCCOLORKEY | SDL_RLEACCEL), SDL_MapRGB(g_pBollScore->format,0,192,0) );
-	return ((g_pBackground != NULL) && 
-		    (g_pBoll != NULL) &&
-			(g_pPad != NULL));
+	return true;
 }
 
 
@@ -172,6 +175,7 @@ void FreeImages()
 	SDL_FreeSurface(g_pBackground);
 	SDL_FreeSurface(g_pBoll);
 	SDL_FreeSurface(g_pPad);
+	SDL_FreeSurface(g_pBollScore);
 	SDL_FreeSurface(g_kBoll.m_pkBackground);
 	SDL_FreeSurface(g_kLeftPlayer.m_kPad.m_pkBackground);
 	SDL_FreeSurface(g_kRightPlayer.m_kPad.m_pkBackground);
@@ -269,8 +273,8 @@ void AudioCallBackFunction(void *unused, Uint8 *stream, int len)
     for ( ui = 0; ui < MAX_AUDIO_SLOTS; ui++ ) 
 	{
         uiSize = ( g_aAudioSlot[ui].m_uiLen - g_aAudioSlot[ui].m_uiPos );
-        if ( uiSize > len )
-			uiSize = len;
+        if (uiSize > static_cast<unsigned int>(len))
+			uiSize = static_cast<unsigned int>(len);
         SDL_MixAudio(stream, &g_aAudioSlot[ui].m_pucBuffer[ g_aAudioSlot[ui].m_uiPos ], uiSize, SDL_MIX_MAXVOLUME);
         g_aAudioSlot[ui].m_uiPos += uiSize;
     } 
@@ -284,7 +288,7 @@ void InitAudio()
     g_kAudioSpec.channels = AUDIO_CHANNELS;
     g_kAudioSpec.samples = AUDIO_SAMPLES;       
     g_kAudioSpec.callback = AudioCallBackFunction;
-    g_kAudioSpec.userdata = AUDIO_USERDATA;
+    g_kAudioSpec.userdata = nullptr;
 	SDL_OpenAudio(&g_kAudioSpec, NULL);
 }
 
@@ -723,7 +727,7 @@ void NewGame()
 // Initialize all game data
 bool InitGameData()
 {
-	SDL_WM_SetCaption("Millennium Pong v0.6 RC1",NULL);
+	SDL_WM_SetCaption("Millennium Pong v0.61 RC1",NULL);
 	// Initialize random generator
 	srand( (unsigned)time( NULL ) );
 	// Init audio hardware playback
@@ -746,7 +750,7 @@ void FreeGameData()
 // Game main function
 //////////////////////////////////////////////////////////////////////////////////////
 
-int SDL_main( int argc, char* argv[] )
+int main(int argc, char* argv[])
 {
 	int iError = 0;
 	unsigned int iTime = 0, iMs = 0, iSecSpeedUp = 0, iSecWait = 0;
@@ -760,9 +764,6 @@ int SDL_main( int argc, char* argv[] )
 		if (g_pScreen != NULL)
 		{
 			if (!InitGameData()) iError = 1;
-
-      // load ini file
-      IniReg *pkIniReg = new IniReg();
 
 			while ((!g_bQuit) && (iError == 0))
 			{
@@ -819,9 +820,6 @@ int SDL_main( int argc, char* argv[] )
 				}
 
 			}
-
-      delete pkIniReg;
-
 			FreeGameData();
 		}
 		SDL_Quit();
