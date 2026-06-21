@@ -1,0 +1,73 @@
+Miroslaw Marcinkowski, mirek.box@home.se
+
+Laboration 1 i C++
+
+Projektnamn "Pong"
+
+********************************************************************************************
+
+Tangenter
+
+ ESC	- avbryt när som helst
+ F5	- paus
+ HOME	- ny omgång
+ A	- vänster bricka upp
+ Z	- vänster bricka ner
+ P	- höger bricka upp
+ L	- höger bricka ner
+
+Spelet måste öppna följande filer för att kunna starta
+
+.\SDL.dll
+.\images\bground.bmp
+.\images\boll.bmp
+.\images\boll_.bmp
+.\images\pad.bmp
+.\sound\away.wav
+.\sound\launch.wav
+.\sound\pad.wav
+.\sound\wall.wav
+.\sound\music.wav
+
+För kompilera så måste 
+
+- SDL header filer finnas i .\SDL_include
+- SDL library filer finnas i .\SDL_lib
+
+Alla filer finns med !
+
+********************************************************************************************
+
+Bollens fysiska  egenskaper
+
+- bollens y-hastighet ändras då brickan är i rörelse när den träffar bollen
+
+- bollen rör sig fortare i x-len efter var 15:e sekund då den träffar "väggen"
+
+
+********************************************************************************************
+
+Här har jag nöjet att lämna version 0.6 Release Candidate 1
+
+Nyheter sedan sista versionen du har fått
+
+- Har skrivit om alla ljudfuktioner -> Ljudet fungerar
+
+- Små ändringar i .bmp filerna
+
+- Bollen har trasparanta "kanter"
+
+- Kollisions-detekterings-buggar fixade, bollen fastnar inte nånstans
+
+- Event hantering sker i en egen funktion
+
+- Inga delayer i huvudslingan, istället så kollar jag hur mycket tid har passerat sedan sista slingan
+
+- Har ändrat massor av variabelnamn för att följa kodstandarden
+
+
+********************************************************************************************
+
+Andra kommentarer
+
+* Hoppas på godkänd laboration
